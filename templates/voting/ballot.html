@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Voting — Cast Your Vote</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            padding: 24px 16px;
+        }
+
+        .container { max-width: 620px; margin: 0 auto; }
+
+        .page-header { text-align: center; margin-bottom: 28px; }
+        .page-header h1 { font-size: 24px; color: #1a1a2e; font-weight: 700; }
+        .page-header p  { color: #6b7280; font-size: 14px; margin-top: 6px; }
+
+        .messages { margin-bottom: 16px; }
+        .alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+        .alert-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .section-title { font-size: 17px; font-weight: 700; color: #1a1a2e; }
+
+        .section-rule {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #ede9fe;
+            color: #7c3aed;
+        }
+
+        .candidate-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Radio button styled as card */
+        .candidate-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+
+        .candidate-item:hover { border-color: #a5b4fc; background: #fafafa; }
+
+        /* Selected state — triggered by JS */
+        .candidate-item.selected {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .candidate-item input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4f46e5;
+            flex-shrink: 0;
+        }
+
+        .candidate-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: #1a1a2e;
+            flex: 1;
+        }
+
+        .checkmark {
+            font-size: 18px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .candidate-item.selected .checkmark { opacity: 1; }
+
+        /* Submit */
+        .submit-section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .submit-note {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover:not(:disabled) { background: #4338ca; }
+        .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+        .status-msg {
+            text-align: center;
+            font-size: 13px;
+            margin-top: 12px;
+            font-weight: 500;
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="page-header">
+        <h1>🗳️ Cast Your Vote</h1>
+        <p>Select one candidate per position — you cannot change your vote after submission</p>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="ballotForm">
+        {% csrf_token %}
+
+        <!-- CHAIR -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">🏛️ Chair</span>
+                <span class="section-rule">Select 1</span>
+            </div>
+            <div class="candidate-list">
+                {% for candidate in chairs %}
+                <label class="candidate-item {% if selected_chair == candidate.id|stringformat:'s' %}selected{% endif %}"
+                       data-group="chair">
+                    <input
+                        type="radio"
+                        name="chair"
+                        value="{{ candidate.id }}"
+                        {% if selected_chair == candidate.id|stringformat:'s' %}checked{% endif %}
+                        required
+                    >
+                    <span class="candidate-name">{{ candidate.name }}</span>
+                    <span class="checkmark">✓</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- SECRETARY -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">📋 Secretary</span>
+                <span class="section-rule">Select 1</span>
+            </div>
+            <div class="candidate-list">
+                {% for candidate in secretaries %}
+                <label class="candidate-item {% if selected_secretary == candidate.id|stringformat:'s' %}selected{% endif %}"
+                       data-group="secretary">
+                    <input
+                        type="radio"
+                        name="secretary"
+                        value="{{ candidate.id }}"
+                        {% if selected_secretary == candidate.id|stringformat:'s' %}checked{% endif %}
+                        required
+                    >
+                    <span class="candidate-name">{{ candidate.name }}</span>
+                    <span class="checkmark">✓</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- TREASURER -->
+        <div class="section">
+            <div class="section-header">
+                <span class="section-title">💰 Treasurer</span>
+                <span class="section-rule">Select 1</span>
+            </div>
+            <div class="candidate-list">
+                {% for candidate in treasurers %}
+                <label class="candidate-item {% if selected_treasurer == candidate.id|stringformat:'s' %}selected{% endif %}"
+                       data-group="treasurer">
+                    <input
+                        type="radio"
+                        name="treasurer"
+                        value="{{ candidate.id }}"
+                        {% if selected_treasurer == candidate.id|stringformat:'s' %}checked{% endif %}
+                        required
+                    >
+                    <span class="candidate-name">{{ candidate.name }}</span>
+                    <span class="checkmark">✓</span>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="submit-section">
+            <p class="submit-note">
+                ⚠️ Once submitted, your vote is <strong>final and cannot be changed</strong>.
+                Make sure you have selected the correct candidates.
+            </p>
+            <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                Submit Vote
+            </button>
+            <p class="status-msg" id="statusMsg">
+                Select one candidate per position to continue.
+            </p>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    // Track selections per group
+    const selected = { chair: false, secretary: false, treasurer: false };
+
+    function updateCardStyles(group) {
+        document.querySelectorAll(`[data-group="${group}"]`).forEach(item => {
+            const input = item.querySelector('input[type="radio"]');
+            item.classList.toggle('selected', input.checked);
+        });
+    }
+
+    function checkAllSelected() {
+        const allDone = selected.chair && selected.secretary && selected.treasurer;
+        const btn     = document.getElementById('submitBtn');
+        const msg     = document.getElementById('statusMsg');
+
+        btn.disabled    = !allDone;
+        msg.textContent = allDone
+            ? '✅ All selections complete. Ready to submit!'
+            : 'Select one candidate per position to continue.';
+        msg.style.color = allDone ? '#16a34a' : '#dc2626';
+    }
+
+    // Attach change listeners to all radio inputs
+    document.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const group = this.closest('[data-group]').dataset.group;
+            selected[group] = true;
+            updateCardStyles(group);
+            checkAllSelected();
+        });
+    });
+
+    // Initialize on page load (handles pre-selected on validation error)
+    ['chair', 'secretary', 'treasurer'].forEach(group => {
+        const checked = document.querySelector(`[data-group="${group}"] input:checked`);
+        if (checked) selected[group] = true;
+        updateCardStyles(group);
+    });
+    checkAllSelected();
+
+    // Prevent double submission
+    document.getElementById('ballotForm').addEventListener('submit', function() {
+        const btn = document.getElementById('submitBtn');
+        btn.disabled    = true;
+        btn.textContent = 'Submitting...';
+    });
+</script>
+</body>
+</html>

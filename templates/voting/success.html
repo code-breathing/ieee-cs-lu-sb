@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Submitted!</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .icon { font-size: 64px; margin-bottom: 20px; }
+        h1 { font-size: 24px; color: #1a1a2e; margin-bottom: 10px; font-weight: 700; }
+        p  { color: #6b7280; font-size: 15px; line-height: 1.7; }
+
+        .badge {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 10px 24px;
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1.5px solid #bbf7d0;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #f3f4f6;
+            margin: 28px 0;
+        }
+
+        .live-link {
+            display: inline-block;
+            padding: 11px 24px;
+            background: #4f46e5;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .live-link:hover { background: #4338ca; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="icon">🎉</div>
+    <h1>Vote Submitted!</h1>
+    <p>
+        Thank you for participating in the Alumni Election.<br>
+        Your vote has been recorded securely.
+    </p>
+    <div class="badge">✅ Vote Confirmed</div>
+    <hr class="divider">
+    <a href="{% url 'voting:vote_counts_page' %}" class="live-link">
+        📊 View Live Results
+    </a>
+</div>
+</body>
+</html>

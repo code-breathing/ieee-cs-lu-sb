@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Voting — Enter Your ID</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+
+        .header { text-align: center; margin-bottom: 28px; }
+        .header h1 { font-size: 22px; color: #1a1a2e; font-weight: 700; }
+        .header p  { color: #6b7280; font-size: 14px; margin-top: 4px; }
+
+        .messages { margin-bottom: 16px; }
+        .alert { padding: 12px 16px; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+        .alert-error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+        .alert-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: white;
+        }
+
+        input:focus, select:focus { border-color: #4f46e5; }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #4338ca; }
+
+        .logout {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #9ca3af;
+            text-decoration: none;
+        }
+
+        .logout:hover { color: #dc2626; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="header">
+        <h1>🎓 Verify Your Identity</h1>
+        <p>Enter your Alumni ID to continue</p>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" id="lookupForm">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="alumni_id">Alumni ID</label>
+            <input
+                type="text"
+                name="alumni_id"
+                id="alumni_id"
+                value="{{ alumni_id|default:'' }}"
+                placeholder="e.g. 20261234"
+                required
+                autofocus
+            >
+            <p class="hint">Format: 2026 followed by your Membership ID</p>
+        </div>
+
+        <div class="form-group">
+            <label for="committee_year">Committee Year</label>
+            <select name="committee_year" id="committee_year" required>
+                <option value="">— Select Year —</option>
+                {% for year in committee_years %}
+                    <option value="{{ year }}" {% if committee_year == year %}selected{% endif %}>
+                        {{ year }}
+                    </option>
+                {% empty %}
+                    <option value="2024-2025">2024-2025</option>
+                    <option value="2023-2024">2023-2024</option>
+                    <option value="2022-2023">2022-2023</option>
+                    <option value="2021-2022">2021-2022</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit">Find My Profile →</button>
+    </form>
+
+    <a href="{% url 'accounts:logout' %}" class="logout">← Logout</a>
+</div>
+</body>
+</html>

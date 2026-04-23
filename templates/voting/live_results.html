@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Results</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            padding: 24px 16px;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        .page-header { text-align: center; margin-bottom: 28px; }
+        .page-header h1 { font-size: 24px; color: #1a1a2e; font-weight: 700; }
+        .page-header p  { color: #6b7280; font-size: 14px; margin-top: 6px; }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .dot {
+            width: 8px; height: 8px;
+            background: #dc2626;
+            border-radius: 50%;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f3f4f6;
+        }
+
+        .candidate-row {
+            margin-bottom: 14px;
+        }
+
+        .candidate-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .candidate-info .name  { font-weight: 500; color: #1a1a2e; }
+        .candidate-info .count { font-weight: 700; color: #4f46e5; }
+
+        .bar-bg {
+            background: #f3f4f6;
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border-radius: 8px;
+            transition: width 0.6s ease;
+            width: 0%;
+        }
+
+        .last-updated {
+            text-align: center;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="page-header">
+        <h1>📊 Live Results</h1>
+        <p>Vote counts update automatically every 5 seconds</p>
+        <div class="live-badge"><div class="dot"></div> LIVE</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">🏛️ Chair</div>
+        <div id="chair-results">Loading...</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📋 Secretary</div>
+        <div id="secretary-results">Loading...</div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">💰 Treasurer</div>
+        <div id="treasurer-results">Loading...</div>
+    </div>
+
+    <p class="last-updated">Last updated: <span id="last-updated">—</span></p>
+</div>
+
+<script>
+function fetchResults() {
+    fetch('/api/counts/')
+        .then(r => r.json())
+        .then(data => {
+            const groups = { CHAIR: [], SECRETARY: [], TREASURER: [] };
+
+            Object.values(data).forEach(c => {
+                if (groups[c.position_type]) {
+                    groups[c.position_type].push(c);
+                }
+            });
+
+            // Sort by votes descending
+            Object.keys(groups).forEach(k => {
+                groups[k].sort((a, b) => b.votes - a.votes);
+            });
+
+            const maxVotes = Math.max(
+                ...Object.values(data).map(c => c.votes), 1
+            );
+
+            renderGroup('chair-results',     groups.CHAIR,     maxVotes);
+            renderGroup('secretary-results', groups.SECRETARY, maxVotes);
+            renderGroup('treasurer-results', groups.TREASURER, maxVotes);
+
+            document.getElementById('last-updated').textContent =
+                new Date().toLocaleTimeString();
+        })
+        .catch(() => {
+            console.log('Fetch error — retrying...');
+        });
+}
+
+function renderGroup(elId, candidates, maxVotes) {
+    const el = document.getElementById(elId);
+    if (!candidates.length) {
+        el.innerHTML = '<p style="color:#9ca3af;font-size:14px;">No candidates yet.</p>';
+        return;
+    }
+
+    el.innerHTML = candidates.map(c => {
+        const pct = maxVotes > 0 ? Math.round((c.votes / maxVotes) * 100) : 0;
+        return `
+            <div class="candidate-row">
+                <div class="candidate-info">
+                    <span class="name">${c.name}</span>
+                    <span class="count">${c.votes} vote${c.votes !== 1 ? 's' : ''}</span>
+                </div>
+                <div class="bar-bg">
+                    <div class="bar-fill" style="width:${pct}%"></div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Fetch immediately then every 5 seconds
+fetchResults();
+setInterval(fetchResults, 5000);
+</script>
+</body>
+</html>
